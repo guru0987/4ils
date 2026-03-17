@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Graph Anomaly Detection Code</title>
+
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .container {
+            position: relative;
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        pre {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 10px;
+            overflow-x: auto;
+            font-size: 14px;
+        }
+
+        button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #22c55e;
+            border: none;
+            padding: 8px 12px;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #16a34a;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Graph-Based Anomaly Detection</h1>
+
+<div class="container">
+    <button onclick="copyCode()">Copy</button>
+
+<pre id="codeBlock">
+import networkx as nx
+import matplotlib.pyplot as plt
+import numpy as np
+from sklearn.ensemble import IsolationForest
+from sklearn.preprocessing import StandardScaler
+
+G = nx.erdos_renyi_graph(n=30, p=0.1, seed=42)
+
+G.add_node(30)
+G.add_node(31)
+
+G.add_edge(30, 5)
+G.add_edge(30, 6)
+G.add_edge(30, 7)
+
+G.add_edge(31, 20)
+G.add_edge(31, 21)
+G.add_edge(31, 22)
+
+node_features = []
+nodes = list(G.nodes())
+
+for node in nodes:
+    deg = G.degree[node]
+    clustering = nx.clustering(G, node)
+    node_features.append([deg, clustering])
+
+X = np.array(node_features)
+X = StandardScaler().fit_transform(X)
+
+clf = IsolationForest(contamination=0.1, random_state=42)
+anomaly_scores = clf.fit_predict(X)
+
+normal_nodes = [nodes[i] for i in range(len(nodes)) if anomaly_scores[i] == 1]
+anomaly_nodes = [nodes[i] for i in range(len(nodes)) if anomaly_scores[i] == -1]
+
+pos = nx.spring_layout(G, seed=42)
+
+plt.figure(figsize=(8, 6))
+
+nx.draw_networkx_nodes(G, pos, nodelist=normal_nodes,
+node_color='skyblue', label='Normal', node_size=400)
+
+nx.draw_networkx_nodes(G, pos, nodelist=anomaly_nodes,
+node_color='red', label='Anomaly', node_size=600)
+
+nx.draw_networkx_edges(G, pos, alpha=0.5)
+nx.draw_networkx_labels(G, pos)
+
+plt.title("Graph-Based Anomaly Detection")
+plt.legend()
+plt.axis('off')
+plt.show()
+</pre>
+
+</div>
+
+<script>
+function copyCode() {
+    const code = document.getElementById("codeBlock").innerText;
+    navigator.clipboard.writeText(code).then(() => {
+        alert("Code copied successfully!");
+    });
+}
+</script>
+
+</body>
+</html>
